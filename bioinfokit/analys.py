@@ -1191,7 +1191,7 @@ class stat:
                 raise ValueError("one or all of res columns are not in dataframe")
             df = df.drop(['diff_betw_res'], axis=1, errors='ignore')
             df['diff_betw_res'] = df[res[0]]-df[res[1]]
-            a_val = df['diff_betw_res'].to_numpy()
+            a_val = df['diff_betw_res'].dropna().to_numpy()
             res_out = stats.ttest_1samp(a=a_val, popmean=0, nan_policy='omit')
             sem = df['diff_betw_res'].sem()
             ci = (1 - alpha) * 100

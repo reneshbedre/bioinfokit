@@ -40,6 +40,14 @@ class TestNormalization(TestCase):
         res.fam_enrich(id_file=id_data, species='grai', id_type=1)
         np.testing.assert_array_equal(res.df_enrich.iloc[0][1], 'MYB')
 
+    def test_ttest_paired_missing(self):
+        # incomplete pairs must not change the result (issue 74)
+        df = pd.DataFrame({'pre': [10, 11, 12, 13, 14, np.nan, 16, 17], 'post': [9, 10, 11, 13, 14, 15, np.nan, np.nan]})
+        res, res_complete = stat(), stat()
+        res.ttest(df=df, res=['pre', 'post'], test_type=3)
+        res_complete.ttest(df=df.dropna(), res=['pre', 'post'], test_type=3)
+        self.assertEqual(res.summary, res_complete.summary)
+
     '''
     def test_tukeyhsd(self):
         d = pd.read_csv("https://reneshbedre.github.io/assets/posts/anova/twowayanova.txt", sep="\t")
